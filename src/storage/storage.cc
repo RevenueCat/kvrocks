@@ -305,6 +305,7 @@ Status Storage::Open(DBOpenMode mode) {
   metadata_opts.table_factory.reset(rocksdb::NewBlockBasedTableFactory(metadata_table_opts));
   metadata_opts.compaction_filter_factory = std::make_shared<MetadataFilterFactory>(this);
   metadata_opts.disable_auto_compactions = config_->rocks_db.disable_auto_compactions;
+  metadata_opts.optimize_filters_for_hits = config_->rocks_db.optimize_filters_for_hits;
   // Enable whole key bloom filter in memtable
   metadata_opts.memtable_whole_key_filtering = true;
   metadata_opts.memtable_prefix_bloom_size_ratio = 0.1;
@@ -321,6 +322,7 @@ Status Storage::Open(DBOpenMode mode) {
   subkey_opts.table_factory.reset(rocksdb::NewBlockBasedTableFactory(subkey_table_opts));
   subkey_opts.compaction_filter_factory = std::make_shared<SubKeyFilterFactory>(this);
   subkey_opts.disable_auto_compactions = config_->rocks_db.disable_auto_compactions;
+  subkey_opts.optimize_filters_for_hits = config_->rocks_db.optimize_filters_for_hits;
   subkey_opts.table_properties_collector_factories.emplace_back(
       NewCompactOnExpiredTableCollectorFactory(std::string(kPrimarySubkeyColumnFamilyName), 0.3));
   SetBlobDB(&subkey_opts);
@@ -330,6 +332,7 @@ Status Storage::Open(DBOpenMode mode) {
   pubsub_opts.table_factory.reset(rocksdb::NewBlockBasedTableFactory(pubsub_table_opts));
   pubsub_opts.compaction_filter_factory = std::make_shared<PubSubFilterFactory>();
   pubsub_opts.disable_auto_compactions = config_->rocks_db.disable_auto_compactions;
+  pubsub_opts.optimize_filters_for_hits = config_->rocks_db.optimize_filters_for_hits;
   SetBlobDB(&pubsub_opts);
 
   rocksdb::BlockBasedTableOptions propagate_table_opts = InitTableOptions();
@@ -337,6 +340,7 @@ Status Storage::Open(DBOpenMode mode) {
   propagate_opts.table_factory.reset(rocksdb::NewBlockBasedTableFactory(propagate_table_opts));
   propagate_opts.compaction_filter_factory = std::make_shared<PropagateFilterFactory>();
   propagate_opts.disable_auto_compactions = config_->rocks_db.disable_auto_compactions;
+  propagate_opts.optimize_filters_for_hits = config_->rocks_db.optimize_filters_for_hits;
   SetBlobDB(&propagate_opts);
 
   rocksdb::BlockBasedTableOptions search_table_opts = InitTableOptions();
@@ -344,6 +348,7 @@ Status Storage::Open(DBOpenMode mode) {
   search_opts.table_factory.reset(rocksdb::NewBlockBasedTableFactory(search_table_opts));
   search_opts.compaction_filter_factory = std::make_shared<SearchFilterFactory>();
   search_opts.disable_auto_compactions = config_->rocks_db.disable_auto_compactions;
+  search_opts.optimize_filters_for_hits = config_->rocks_db.optimize_filters_for_hits;
   SetBlobDB(&search_opts);
 
   std::vector<rocksdb::ColumnFamilyDescriptor> column_families;

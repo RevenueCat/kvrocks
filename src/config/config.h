@@ -211,6 +211,7 @@ struct Config {
     int max_background_jobs;
     bool rate_limiter_auto_tuned;
     bool avoid_unnecessary_blocking_io = true;
+    bool optimize_filters_for_hits;
 
     struct WriteOptions {
       bool sync;
